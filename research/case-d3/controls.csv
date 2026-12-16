@@ -1,0 +1,7 @@
+sample,decoder_or_control,frames,gate,groups,raw,first,second,secondary,agree,views
+D3,baseline,154,audio,2 2 1 2 1,qbeve,above,there,aRena,3,9
+D3,no_dictionary,154,audio,2 2 1 2 1,qbeve,qbeve,qbove,aRena,1,9
+D3,no_sound,154,motion,1 1,der,der,de,as,3,3
+D3,early,154,audio,2 2 1 2 1,9bove,above,there,abOVe,6,9
+D3,late,154,audio,2 2 1 2 1,Toere,tore,goer,aRena,2,9
+D3,reverse_motion,154,audio,2 2 1 2 1,Inorg,irons,trong,edDiE,2,9

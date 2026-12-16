@@ -1,8 +1,8 @@
 # Desktop and mobile builds
 
-[Get PenLab](../README.md#get-penlab-530) · [Package SHA-256](../downloads/SHA256SUMS)
+[Get PenLab](../README.md#get-penlab-54-beta) · [Package SHA-256](../downloads/SHA256SUMS)
 
-The two hosts embed the same local app as the browser. Both ship its models and videos. On smaller devices, tracking processes a frame at a time at up to 576 pixels on the long edge and 30 samples per second. The mobile host uses the full word list and both letter classifiers.
+The two hosts embed the same local app as the browser. Both ship its models and videos. On smaller devices, tracking processes a frame at a time at up to 576 pixels on the long edge and 30 samples per second. Both hosts include the same PP-OCRv6 weights, WASM runtime, English dictionary and secondary readers. Use an updated WebView with module workers, OffscreenCanvas, DecompressionStream and WebAssembly. If OCR fails, the app labels its fallback. See the [5.4 tests](../research/ASTRA.md).
 
 ## Windows x64
 
@@ -18,7 +18,7 @@ The [WinForms host](windows/Program.cs) maps the unpacked app directory to a loc
 
 ## Android
 
-The package name is `io.github.matfaye.penlab`. Version 5.3.0 uses code 50300, minimum API 26, target API 36 and a project signing certificate. Use a recent Android System WebView. Android may ask you to authorize installation from the download source. The [manifest](android/AndroidManifest.xml) declares no permissions. The [host](android/java/MainActivity.java) serves packaged assets and uses the system picker for opening and saving files.
+The package name is `io.github.matfaye.penlab`. Version 5.4.0 beta uses code 50400, minimum API 26, target API 36 and a project signing certificate. Use a recent Android System WebView. Android may ask you to authorize installation from the download source. The [manifest](android/AndroidManifest.xml) declares no permissions. The [host](android/java/MainActivity.java) serves packaged assets and uses the system picker for opening and saving files.
 
 The APK is signed with schemes v2 and v3. The signing certificate SHA-256 is `1a7c9d2374caad1d222c6cba014a8a0efc25a1bd6d36ea2e10e2b86c1e2b97d2`. Check the certificate with Android SDK Build Tools.
 

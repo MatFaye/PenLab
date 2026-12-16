@@ -1,3 +1,5 @@
+> **5.4 beta** · [笔杆识别与离线测试](ASTRA.md) · [D3 图解](case-d3/) · [Predictions](barrel-results.csv) · [Replays without predictions](replays/). The 5.3 results below are historical. They do not score the new barrel-only path. For the original build use the [5.3 source tree](https://github.com/MatFaye/PenLab/tree/3aab506).
+
 # Reproduce the PenLab 5.3 evaluation
 
 [Overview](../README.md) · [中文](../README.zh-CN.md) · [All predictions](round3-results.csv) · [Paired differences](round3-pairs.csv) · [Camera checks](camera.csv)
