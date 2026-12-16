@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2,numpy as np
 LK=dict(winSize=(23,23),maxLevel=3,flags=cv2.OPTFLOW_USE_INITIAL_FLOW)
 def read(f):
-    o=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','frame=pts_time:stream=sample_aspect_ratio','-of','json',str(f)]))
+    o=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','frame=pts_time,best_effort_timestamp_time:stream=sample_aspect_ratio','-of','json',str(f)]))
     n,d=(int(x) for x in o['streams'][0].get('sample_aspect_ratio','1:1').split(':'));k=n/d if n and d else 1
     c=cv2.VideoCapture(str(f));F=[]
     while True:
@@ -15,7 +15,7 @@ def read(f):
         if not ok:break
         h,w=x.shape[:2];w,h=(w*k,h) if k>=1 else (w,h/k);z=1080/w
         F.append(cv2.resize(x,(1080,round(h*z)),interpolation=cv2.INTER_AREA if z<1 else cv2.INTER_CUBIC) if (round(w*z),round(h*z))!=x.shape[1::-1] else x)
-    t=[float(q['pts_time']) for q in o['frames']][:len(F)];return F,[x-t[0] for x in t]
+    t=[float(q.get('pts_time') or q['best_effort_timestamp_time']) for q in o['frames']][:len(F)];return F,[x-t[0] for x in t]
 def shots(F):
     s=[cv2.resize(cv2.cvtColor(f,cv2.COLOR_BGR2GRAY),(160,120),interpolation=cv2.INTER_AREA) for f in F]
     d=np.r_[0,[cv2.absdiff(a,b).mean() for a,b in zip(s,s[1:])]];m=np.median(d[1:])
