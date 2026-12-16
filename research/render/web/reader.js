@@ -1,7 +1,7 @@
 /* Offline handwriting reader for recovered pen strokes. Runs in a module worker and never touches the network after loading.
    const w=new Worker('reader.js',{type:'module'});
    w.postMessage({id:1,load:{base:'assets/',words:'../model/words.txt'}});
-   w.postMessage({id:2,strokes:[[[x,y],...],...],letters:5});   letters: count from the sound, or omit for free text (Chinese, phrases)
+   w.postMessage({id:2,strokes:[[[x,y],...],...],letters:5});   letters: count from the sound, used as a hint, or omit for free text (Chinese, phrases)
    Reply: {id,text,votes,of,words,ms} or {id,error}. Strokes are in writing order, y down, with pen-up travel left out. */
 import * as ort from './assets/ort.js';
 const STYLES=[];for(const w of [4,7])for(const h of [64,110])for(const k of [.8,1,1.25])STYLES.push([w,h,k]);
@@ -46,13 +46,13 @@ function ctc(p,T,C,words,total){
 }
 async function read({strokes,letters,styles}){
   const use=(strokes||[]).filter(s=>s.length>1);if(!use.length)return {text:'',votes:0,of:0,words:[]};
-  const words=letters&&byLength[letters],total=words&&new Float64Array(words.length),count={},best={},list=styles?styles.map(i=>STYLES[i]):STYLES;
+  const sets=letters?[-2,-1,0,1,2].map(d=>({d,words:byLength[letters+d]})).filter(s=>s.words).map(s=>({...s,total:new Float64Array(s.words.length)})):[],count={},best={},list=styles?styles.map(i=>STYLES[i]):STYLES;
   for(const st of list){
     const r=await net.run({[net.inputNames[0]]:picture(use,st)}),o=r[net.outputNames[0]],[,T,C]=o.dims,[s,v]=greedy(o.data,T,C);
-    count[s]=(count[s]||0)+1;best[s]=Math.max(best[s]||0,v);if(words)ctc(o.data,T,C,words,total);o.dispose?.();
+    count[s]=(count[s]||0)+1;best[s]=Math.max(best[s]||0,v);for(const s of sets)ctc(o.data,T,C,s.words,s.total);o.dispose?.();
   }
   const text=Object.keys(count).sort((a,b)=>count[b]-count[a]||best[b]-best[a])[0];
-  return {text,votes:count[text],of:list.length,words:words?Array.from(total,(v,i)=>i).sort((a,b)=>total[b]-total[a]).slice(0,5).map(i=>words[i]):[]};
+  return {text,votes:count[text],of:list.length,words:sets.flatMap(({d,words,total})=>Array.from(total,(v,i)=>[v/list.length-1.5*Math.abs(d),words[i]]).sort((a,b)=>b[0]-a[0]).slice(0,5)).sort((a,b)=>b[0]-a[0]).slice(0,5).map(x=>x[1])};
 }
 let queue=Promise.resolve();
 onmessage=({data})=>{queue=queue.then(async()=>{

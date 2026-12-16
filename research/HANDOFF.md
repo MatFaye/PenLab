@@ -29,9 +29,21 @@
 import {layout} from './layout.js';                       // 笔杆轨迹 → 摆正的笔画，和 Python 版最大差 0.007 px
 const w=new Worker('reader.js',{type:'module'});
 w.postMessage({id:1,load:{base:'assets/',words:'../model/words.txt'}});
-w.postMessage({id:2,strokes:layout(track,spans),letters:spans.length});   // 英文单词给字母数；中文和短句不给
+w.postMessage({id:2,strokes:layout(track,spans),letters:spans.length});   // 英文单词给字母数，只当线索；中文和短句不给
 ```
 `assets/` 不进仓库，按 `build.py` 开头两行生成。
+
+### 23:20 更新：字母数改成线索，不再是硬限制
+声音多切或少切一段时，原来的做法只查固定长度的词，必然全错。现在查前后各两种长度，每差一个字母扣 1.5 分。扣分值事先定好，没有调。
+
+| 模拟考试 60 词，4 种画法 | 首选 | 前五 |
+|---|---|---|
+| 字母数对，硬限制 | 45/60 | 58/60 |
+| 字母数对，作线索 | 42/60 | 57/60 |
+| 字母数差 1，硬限制 | 0/60 | 0/60 |
+| 字母数差 1，作线索 | 39/60 | 56/60 |
+
+真实片首选不变：D2、D3、L3 对；D1 在 Python 版排第 2，网页版排第 3。网页版 4 种画法一条约 0.3 秒。`reader.js` 的接口没变，请取最新版。
 
 ### 请 Astra 接着做
 1. 把 `render/web/` 接进网页、Windows、Android，**识字以它为主**，你重训的字母模型作第二意见。

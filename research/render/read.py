@@ -2,7 +2,7 @@
    pip install rapidocr==3.10.1 onnxruntime opencv-python numpy      (model: PP-OCRv6 rec small, 21 MB, Apache-2.0)
    python read.py ../barrel/clips/D1.mp4 ...     needs D1.barrel.json from ../barrel/track.py
    python read.py --figure                       the Chinese strokes traced from the article figure
-   Fixed rules, no answers: 12 drawing styles averaged; letter count from the sound; tip 140 px below the frame."""
+   Fixed rules, no answers: 12 drawing styles averaged; letter count from the sound is a hint, not a rule; tip 140 px below the frame."""
 import json,subprocess,sys
 from pathlib import Path
 import cv2,numpy as np,onnxruntime as ort,rapidocr
@@ -33,6 +33,13 @@ def ctc(p,ws):
     for t in range(len(p)):
         M=np.zeros_like(N);M[:,1:]=q[t][X]*(N[:,1:]+B[:,:-1]+np.where(same,0,N[:,:-1]));B=b[t]*(B+N);N=M;z=B.sum(1)+N.sum(1)+1e-300;B/=z[:,None];N/=z[:,None];lg+=np.log(z)
     return lg+np.log(B[:,L]+N[:,L]+1e-300)
+def rank(P,count,top=5,cost=1.5):
+    """Best words near the counted length. A wrong cut changes the count by one, so nearby lengths stay in play."""
+    out=[]
+    for L in range(max(1,count-2),count+3):
+        ws=WORDS.get(L)
+        if ws:v=np.mean([ctc(p,ws) for p in P],0)-cost*abs(L-count);out+=[(v[i],ws[i]) for i in np.argsort(-v)[:top]]
+    return [w for _,w in sorted(out,reverse=True)[:top]]
 def path(clip):
     js="const d=require('../barrel/decode.cjs'),m=require('../load_model.cjs')();d(m,process.argv[1]).then(r=>console.log(JSON.stringify(r.spans||[])))"
     spans=json.loads(subprocess.check_output(['node','-e',js,str(clip.resolve())],cwd=HERE).decode().splitlines()[-1]);b=json.loads(clip.with_suffix('.barrel.json').read_text());t=np.array(b['t']);S=[]
@@ -54,5 +61,4 @@ if __name__=='__main__':
         C=[put(F['第'],0,100,0,100),put(F['一'],0,100,44,56),put(F['贝'],0,48,0,100)+put(F['才'],52,100,0,100),put(F['纟'],0,42,0,100)+put(F['又'],46,100,0,52)+put(F['工'],46,100,56,100)]
         S=[s+[118*i,0] for i,c in enumerate(C) for s in c];G=[greedy(p)[0] for p in probs(S)];print('figure',max(set(G),key=G.count),G.count(max(set(G),key=G.count)),'/',len(G));sys.exit()
     for f in map(Path,sys.argv[1:]):
-        S=path(f);P=probs(S);free=max(map(greedy,P),key=lambda x:x[1]);ws=WORDS[len(S)];v=np.mean([ctc(p,ws) for p in P],0)
-        print(f.name,'| free reading',free[0],'| with word list',', '.join(ws[i] for i in np.argsort(-v)[:5]));cv2.imwrite(str(f.with_suffix('.read.png')),draw(S,7,110,1.))
+        S=path(f);P=probs(S);free=max(map(greedy,P),key=lambda x:x[1]);print(f.name,'| free reading',free[0],'| with word list',', '.join(rank(P,len(S))));cv2.imwrite(str(f.with_suffix('.read.png')),draw(S,7,110,1.))
