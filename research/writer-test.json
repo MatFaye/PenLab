@@ -1,0 +1,50 @@
+{
+  "training_writers": 40,
+  "heldout_writers": 20,
+  "n": 2080,
+  "control": {
+    "clean": {
+      "exact_case": 1472,
+      "folded": 1772,
+      "folded_top5": 2001
+    },
+    "0.05": {
+      "exact_case": 1426,
+      "folded": 1742,
+      "folded_top5": 1996
+    },
+    "0.1": {
+      "exact_case": 1311,
+      "folded": 1592,
+      "folded_top5": 1946
+    },
+    "0.15": {
+      "exact_case": 1109,
+      "folded": 1403,
+      "folded_top5": 1874
+    }
+  },
+  "augmented": {
+    "clean": {
+      "exact_case": 1531,
+      "folded": 1852,
+      "folded_top5": 2015
+    },
+    "0.05": {
+      "exact_case": 1512,
+      "folded": 1841,
+      "folded_top5": 2013
+    },
+    "0.1": {
+      "exact_case": 1474,
+      "folded": 1765,
+      "folded_top5": 2004
+    },
+    "0.15": {
+      "exact_case": 1335,
+      "folded": 1650,
+      "folded_top5": 1972
+    }
+  },
+  "sha256": "8712cd7cfb0938f2c9dfccc2f553e565a8aaff7559aa75d283871f901d5be208"
+}

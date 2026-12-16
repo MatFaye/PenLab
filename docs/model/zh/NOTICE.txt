@@ -1,0 +1,13 @@
+hanzi.bin is derived from hanzi-writer-data 2.0.1 (Make Me a Hanzi; Arphic PL fonts).
+Only stroke centre lines are kept, resampled to eight points. See ARPHICPL.txt.
+words.txt is derived from the jieba 0.42.1 dictionary.
+Copyright (c) 2013 Sun Junyi. MIT License:
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+PenLab, 2026-12-16. The included binary stores 4,000 characters as ordered
+eight-point center lines. It is distributed under the Arphic Public License.
+Copyright (C) 1999 Arphic Technology Co., Ltd. No warranty.
+The binary carries this modification notice after the final stroke record.
+Source for the conversion and the original reader
+https://github.com/MatFaye/PenLab/tree/a26e091/research/strokes

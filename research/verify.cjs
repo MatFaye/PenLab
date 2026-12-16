@@ -4,8 +4,7 @@ const {createInterface}=require('node:readline');
 process.chdir(__dirname);require('./../docs/engine.js');
 const model=require('./load_model.cjs')();
 async function scoreVideo(file,check=false){
-  const [W,H]=execFileSync('ffprobe',['-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=p=0',file],{encoding:'utf8'}).trim().split(',').map(Number);
-  const scale=Math.min(1,576/Math.max(W,H)),w=Math.round(W*scale),h=Math.round(H*scale);
+  const [w,h]=require('./display.cjs').size(file);
   const tr=new Pen.Track(w,h),chunk=Buffer.alloc(w*h);
   const proc=spawn('ffmpeg',['-loglevel','error','-i',file,'-t','30','-vf','fps=30,scale='+w+':'+h,'-pix_fmt','gray','-f','rawvideo','-'],{stdio:['ignore','pipe','inherit']});
   const done=new Promise(r=>proc.on('close',r));
@@ -24,7 +23,7 @@ async function scoreVideo(file,check=false){
     db=Pen.audiospans(new Float32Array(raw.buffer,raw.byteOffset,raw.length/4),24000,0,tr.pts);
   }catch{}
   const r=await Pen.infer(model,tr.pts,db,{rotation:'auto'});
-  console.log(JSON.stringify({file,frames:tr.pts.length,peakHeap:peak,anchor:tr.pts[0],spans:r.spans,method:r.method,raw:r.raw,top5:r.candidates,quality:r.quality}));
+  console.log(JSON.stringify({file,w,h,frames:tr.pts.length,peakHeap:peak,anchor:tr.pts[0],spans:r.spans,method:r.method,raw:r.raw,top5:r.candidates,quality:r.quality}));
   if(check) {
     assert.equal(r.candidates[0],'math');
     assert.equal(r.spans.length,4);

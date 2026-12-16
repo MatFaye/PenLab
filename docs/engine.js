@@ -679,5 +679,5 @@ async function infer(model,rows,db,opts={},tick=()=>{},cooperate=false) {
   return {...basic,classifier:top.fast?'compact':'standard',spans:top.spans,method:top.method,candidates,scores,perLetter,raw:top.raw,
     points:top.points.map((u,i)=>({...geo[i],...u})),angle:top.angle};
 }
-root.Pen={mono,locate,findTarget,Track,geometry,Model,feature,infer,audiospans,pauses,soundCuts,quality};
+root.Pen={mono,locate,findTarget,Track,geometry,Model,feature,infer,audiospans,pauses,soundCuts,quality,windowScores,bestWords};
 })(globalThis);

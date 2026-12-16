@@ -1,4 +1,4 @@
-PenLab 5.3.0  |  MatFaye  |  https://github.com/MatFaye/PenLab
+PenLab 5.4.0  |  MatFaye  |  https://github.com/MatFaye/PenLab
 
 The application processes user-selected videos and logs on the device. No camera
 or microphone permission is needed. A saved trace may reveal what was written.
@@ -30,3 +30,25 @@ Original counts are not bundled. Scores are rounded and clipped for ranking.
 
 Windows bundles the Microsoft WebView2 SDK loader and managed bindings.
 The Windows ZIP includes their LICENSE and NOTICE in WebView2-notices/.
+
+5.4 beta · BARREL TRACKER AND ADDITIONAL DATA
+
+PLR1 is trained from UJI Pen Characters v2 (credit and CC BY 4.0 above).
+It uses 52 letter classes, resampling and simulated projection artifacts.
+Training code and seeds are in research/train_robust.py.
+The shaft pose estimator is based on the PenLab barrel prototype at a26e091.
+The Chinese reader, templates and vocabulary come from the same revision.
+See model/zh/NOTICE.txt and model/zh/ARPHICPL.txt. These licenses are
+independent of the program code. No warranty is provided.
+
+5.4 beta · OFFLINE OCR
+PP-OCRv6 small recognition model, via RapidOCR 3.10.1.
+Source SHA-256 6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884.
+Upstream weights copyright Baidu and/or applicable PaddleOCR rights holders.
+PenLab 2026-12-16 extracted the model's character metadata verbatim to
+ocr/assets/chars.txt and converted the ONNX model to FP16 with FP32 I/O.
+No OCR training or fine tuning. See ocr/MODEL_LICENSES.txt and ocr/APACHE-2.0.txt.
+ONNX Runtime Web 1.31.1. Copyright Microsoft Corporation. MIT.
+See ocr/ORT-LICENSE.txt and ocr/ORT-ThirdPartyNotices.txt.
+The reader and orientation routines adapt the PenLab research prototypes
+https://github.com/MatFaye/PenLab/tree/230e2c1/research/render/web

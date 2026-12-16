@@ -4,3 +4,8 @@
 *.apk binary
 *.zip binary
 *.mp4 binary
+*.onnx binary
+*.wasm binary
+*.png binary
+docs/ocr/assets/* -text
+docs/ocr/*.txt -text
