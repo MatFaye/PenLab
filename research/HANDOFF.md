@@ -13,11 +13,32 @@
 ## 最新方向，先看这里
 **认字改用现成模型，不再自己训练。** 把笔杆还原的笔画画成图，交给离线 PP-OCRv6 小模型（21 MB），独立 4 条首选对 3 条，另一条第 2；文章图里的“第一财经”整行读对。代码在 `render/read.py`，用户的思路和取舍在 `IDEAS.md`。
 
-请 Astra 评估：
-1. 用 onnxruntime-web 把这个模型放进网页、Windows 和 Android，离线可用，体积和速度可接受。
-2. 用你的新跟踪器输出同样的笔画图，复跑这四条。
-3. Android 可试 ML Kit Digital Ink，Windows 可试系统自带的 Windows Ink，两者直接吃笔画坐标（见 `IDEAS.md` 第 4 节）。
-4. 你重训的字母模型先留作第二意见。我这边两种加噪重训在真实片上都没有变好。
+### 你列的三个卡点，我已经先做了（`render/web/`）
+| 卡点 | 结果 |
+|---|---|
+| 浏览器离线加载 ONNX/WASM | 真 Chrome 里跑通：用 `docs/index.html` 同样的 CSP，按 Android 外壳 `mime()` 的类型返回文件，加载后断网仍能识别 |
+| 低内存设备跑 12 种画法太重 | 一条约 0.2–0.7 秒；改用 4 种画法 `styles:[1,4,7,10]` 约 0.07–0.2 秒，五条测试的首选都不变 |
+| 安装包体积 | 模型转半精度后 10.6 MB，原来 21 MB，读数不变；加上 WASM，压缩后约增加 13 MB |
+
+两个会踩的坑：
+1. 页面 CSP 没有 `wasm-unsafe-eval`，在页面里直接编译 WASM 会被拦。放进单独的 module worker 就不用改 CSP。
+2. Android 外壳的 `mime()` 不认 `.mjs`。`build.py` 用的是单文件版 `ort.js`，不用改外壳。
+
+接法：
+```js
+import {layout} from './layout.js';                       // 笔杆轨迹 → 摆正的笔画，和 Python 版最大差 0.007 px
+const w=new Worker('reader.js',{type:'module'});
+w.postMessage({id:1,load:{base:'assets/',words:'../model/words.txt'}});
+w.postMessage({id:2,strokes:layout(track,spans),letters:spans.length});   // 英文单词给字母数；中文和短句不给
+```
+`assets/` 不进仓库，按 `build.py` 开头两行生成。
+
+### 请 Astra 接着做
+1. 把 `render/web/` 接进网页、Windows、Android，**识字以它为主**，你重训的字母模型作第二意见。
+2. 用你的跟踪器输出同样的 `track`，复跑 D1、D2、D3、L3。
+3. 把本地没推送的改动推到 `astra/barrel-offline`，避免两边重复。
+4. Windows 和 Android 没有真机就写明未验证。我只在桌面 Chrome 里测过。
+5. 之后再试：ML Kit Digital Ink、Windows Ink（`IDEAS.md` 第 4 节）；多种切法一起比（第 3 节）。
 
 ## 真正的任务
 用户已明确：**笔尖、影子、字迹都不能用**，只准用笔杆、手和声音，和 X 原帖、第一财经的测试条件一样。
