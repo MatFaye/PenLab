@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f9fafb">
 <title>PenLab · 从视频复原笔迹</title>
-<meta name="description" content="在手机或电脑上分析新的手写视频，跟踪笔杆运动，查看轨迹与英文候选词。视频留在本机。">
+<meta name="description" content="在手机或电脑上分析新的手写视频，跟踪笔杆运动，查看轨迹与中英文候选。视频留在本机。">
 <link rel="icon" href="pen.svg" type="image/svg+xml"><link rel="stylesheet" href="design.css">
 <link rel="stylesheet" href="analyze.css"><script defer src="engine.js"></script><script defer src="runner.js"></script><script defer src="analyze.js"></script><script defer src="records.js"></script>
 <link rel="stylesheet" href="locale.css"><link rel="stylesheet" href="home.css">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <script defer src="media/motion.js"></script><script defer src="home.js"></script><script defer src="locale.js"></script><script defer src="challenge.js"></script>
+<link rel="manifest" href="web/manifest.webmanifest"><link rel="apple-touch-icon" href="web/pen-192.png"><script defer src="web/offline.js"></script>
+<link rel="stylesheet" href="strict.css">
+<script defer src="robust.js"></script><script defer src="rod.js"></script><script defer src="hanzi.js"></script>
+<script defer src="strict.js"></script><script defer src="strict-runner.js"></script><script defer src="strict-ui.js"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
@@ -51,9 +55,9 @@
  <div id="intro">
   <section id="drop">
    <div class="lead">
-    <div class="kicker"><i></i> PENLAB &nbsp; / &nbsp; V5.3</div>
+    <div class="kicker"><i></i> PENLAB &nbsp; / &nbsp; V5.4 · BETA</div>
     <h1><span>笔尖被挡住，</span><br><em>写了什么？</em></h1>
-    <p>从手写视频追踪笔杆，估计笔尖轨迹，找出最可能的英文单词。视频始终留在你的设备上。</p>
+    <p>只看笔杆和手，结合书写声还原笔画，试读中文或英文。视频留在本机，结果可导出复核。</p>
         <div class="pair"><button class="primary" id="browse"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>选择视频</button>
     <button class="outline" id="demo"><svg><use href="#play"/></svg>用示例试跑</button></div>
 
@@ -155,10 +159,10 @@
   </div>
  </section>
  <section id="get" class="online">
-  <div><h2>下载 PenLab</h2><p>模型和示例随应用安装。断网后也能分析新视频。</p></div>
+  <div><h2>下载 PenLab</h2><p>5.4 测试版内含模型和示例。安装包已核对，真机离线运行待验证。</p></div>
   <div class="download-links">
-   <a href="https://github.com/MatFaye/PenLab/raw/refs/heads/main/downloads/PenLab-Windows-x64.zip"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 4l9-1v8H2zm10-1 10-1v9H12zM2 12h9v9l-9-1zm10 0h10v10l-10-1z"/></svg><span>Windows <small>x64 · ZIP</small></span></a>
-   <a href="https://github.com/MatFaye/PenLab/raw/refs/heads/main/downloads/PenLab-Android.apk"><svg viewBox="0 0 24 24"><path d="M2 16a10 10 0 0 1 20 0ZM6 4l2 3m10-3-2 3"/><circle cx="8" cy="12" r=".5"/><circle cx="16" cy="12" r=".5"/></svg><span>Android <small>8.0+ · APK</small></span></a>
+   <a href="https://github.com/MatFaye/PenLab/raw/refs/heads/astra/barrel-offline/downloads/PenLab-Windows-x64.zip"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 4l9-1v8H2zm10-1 10-1v9H12zM2 12h9v9l-9-1zm10 0h10v10l-10-1z"/></svg><span>Windows <small>x64 · ZIP</small></span></a>
+   <a href="https://github.com/MatFaye/PenLab/raw/refs/heads/astra/barrel-offline/downloads/PenLab-Android.apk"><svg viewBox="0 0 24 24"><path d="M2 16a10 10 0 0 1 20 0ZM6 4l2 3m10-3-2 3"/><circle cx="8" cy="12" r=".5"/><circle cx="16" cy="12" r=".5"/></svg><span>Android <small>8.0+ · APK</small></span></a>
   </div>
  </section>
  <section id="help">
@@ -170,9 +174,9 @@
   </div>
   <div class="methods">
    <details><summary>结果能说明什么？<svg><use href="#caret"/></svg></summary>
-    <p>支持单个英文字母或 2–12 个字母的单词，忽略大小写。识别依据是笔的运动。汉字、多行文字和静态纸面照片暂不支持。一次最多分析 30 秒，可以调整起止时间继续。</p>
-    <p>单点跟踪用可见部位的位移近似笔尖运动。若能看到笔杆上两个标记，先选靠近笔尖的点，再选远端的点。程序沿两点方向外推，距离由你设置。镜头晃动、笔杆倾斜、连写和环境噪音都会影响结果。</p>
-    <p>字母模型逐段判断笔画形状，词库再对拼写排序。候选排名没有校准成概率。实拍会受到遮挡和拍摄角度的影响。</p>
+    <p>选择新视频时，先固定裁切范围，整段排除笔尖、影子和字迹。每次可分析 30 秒。中英文分开识别。英文支持多词、大小写与词典外拼写，中文按笔画分组。连笔和快速书写常会分错。</p>
+    <p>程序沿笔杆轴外推，结合摩擦声或停顿估计笔画。分组不准时可以填入每字笔画数。导出的笔画 JSON 仅含有序坐标，完整记录还保存逐帧位置和候选。</p>
+    <p>候选顺序不代表概率。分字图分别缩放，不保留字间距离。示例与模拟挑战沿用 5.3 流程。</p>
    </details>
    <details><summary>手机如何处理视频？<svg><use href="#caret"/></svg></summary>
     <p>网页只读取你选中的视频，无需开放整个相册、摄像头或麦克风。模型和词库从本站加载，视频、音频和识别结果都留在这台设备上。手机和电脑都按每秒 30 个时间点、最长边 576 像素取样，复用画布和跟踪缓冲区。低帧率素材会有重复画面。</p>
@@ -184,13 +188,13 @@
    </details>
    <details><summary>网站上的演示可信吗？<svg><use href="#caret"/></svg></summary>
     <p>首页回放来自 363 帧模拟视频。蓝线显示程序估算出的笔迹，橙色圆点是估计的笔尖位置。点击“用示例试跑”会从视频重新计算。</p>
-    <p>第三轮测试用 40 个新词，每个词模拟 5 种条件，首选命中 180/200。四种条件来自同一位参与训练的写手。六段已知实拍中只有一段命中。模拟成绩无法预测手机实拍的表现。</p>
-    <div class="refs"><a href="https://github.com/MatFaye/PenLab/tree/main/research" target="_blank" rel="noopener">复跑代码</a></div>
+    <p>5.4 用了 4 条已知答案的公开实拍调试，其中 3 条写的是同一个词。切分方式和解码器都会影响首选。暂无未公开实拍盲测成绩。</p>
+    <div class="refs"><a href="https://github.com/MatFaye/PenLab/tree/astra/barrel-offline/research" target="_blank" rel="noopener">复跑代码</a></div>
    </details>
    <details><summary>模型与数据来源<svg><use href="#caret"/></svg></summary>
     <p>F. Prat 等，2008 年，UJI Pen Characters v2。把笔迹按弧长取样，使用 40 位书写者的 4,160 条英文轨迹训练支持向量机。另 20 位书写者的 2,080 条独立单字母轨迹中，首选命中 1,849 条。这个指标只覆盖已有坐标的单字母测试。</p>
-    <p>分段时长的中位数不超过 0.8 秒时，默认启用短笔画模型。它还学习了 UCI 175 中一位书写者的 400 条轨迹。关闭短笔画增强可以对照基础模型。</p>
-    <p>英文词库收录 SCOWL 词头，并使用 Peter Norvig 词频表补充拼写、调整排名。词频影响可以关闭。试跑视频通过程序把 UJI 测试集中的四个字母转成模拟的笔杆移动，全片没有显示文字。</p>
+    <p>先将笔杆运动还原成笔画，再用 PP-OCRv6 离线识别。另用 52 类大小写字母模型或中文笔画模型独立核对。</p>
+    <p>英文词库来源包括 SCOWL 与 Peter Norvig 的词频表。中文笔画源自 Make Me a Hanzi，词表来自结巴分词。</p>
     <div class="refs"><a href="https://doi.org/10.24432/C5FG8S" target="_blank" rel="noopener">UJI 数据集</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><a href="https://doi.org/10.24432/C58G7V" target="_blank" rel="noopener">B. Williams · Character Trajectories</a><a href="model/SCOWL-license.txt" class="online">SCOWL 许可</a><a href="https://norvig.com/ngrams/" target="_blank" rel="noopener">Norvig 词频</a><a class="online" href="assets/barrel.mp4" download>下载试跑视频</a></div>
    </details>
   </div>

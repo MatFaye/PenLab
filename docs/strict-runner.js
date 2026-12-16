@@ -28,6 +28,10 @@ class StrictRunner{
       const row=this.tr.feed(t.data,t.time);return {row,data:t.data};
     }
     const net=await this.model(t.opts.lang);
+    if(t.op==='import'&&t.data.clip){
+      const clip=PenStrict.checkedClip(t.data.clip);
+      return {...await PenStrict.run(net,clip,t.opts,next),clip};
+    }
     if(t.op==='import')return PenStrict.fromStrokes(net,t.data,t.opts,next);
     if(t.audio)this.db=Pen.audiospans(t.audio,t.rate,t.offset,this.tr.pts);
     const clip={w:this.tr.w,h:this.tr.h,rows:this.tr.pts,db:this.db};

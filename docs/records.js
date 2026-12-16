@@ -1,6 +1,6 @@
 'use strict';
 const schema='penlab.trace/1',limit=2*1024*1024;
-const machine={release:'5.3',model:'UJI-RBF-26 + compact UJI/UCI175',compactSHA256:'c70d1e6cae1796452033160f50d36a644229f6caf1f4a1dd15f9a3cd415548b9',feature:'16 arclength points + 15 deltas',sampleHz:30,
+const machine={release:'5.4.0',model:'UJI-RBF-26 + compact UJI/UCI175',compactSHA256:'c70d1e6cae1796452033160f50d36a644229f6caf1f4a1dd15f9a3cd415548b9',feature:'16 arclength points + 15 deltas',sampleHz:30,
   modelSHA256:'9a323d5280b20e29ee796fc7e47d97e9df558f7a8632eb3cea762a165ea91782',
   wordsSHA256:'2063a8eb74a77cdc8f639d13a6afd68fa87ae17065b0435b3aa86fa5ee4b36df',
   priorSHA256:'c5430091f6f9ca1ba5da50728cd10eb8785954bc8655343da0baa5ac96b725d9'};
@@ -179,12 +179,13 @@ function dialog(mode){
 async function readRecord(f){
   try{
     if(f.size>limit)badRecord();
-    const d=readData(await f.text());if($('transfer').open)$('transfer').close();
+    const text=await f.text();if(PenStudio.tryImport(text))return;
+    const d=readData(text);if($('transfer').open)$('transfer').close();
     await restoreRecord(d);
   }catch(e){if($('transfer').open)$('transferStatus').textContent=e.message;else fail(e.message)}
 }
 $('applyLog').onclick=()=>{
-  try{const d=readData($('pasteBox').value);$('transfer').close();restoreRecord(d)}
+  try{if(PenStudio.tryImport($('pasteBox').value))return;const d=readData($('pasteBox').value);$('transfer').close();restoreRecord(d)}
   catch(e){$('transferStatus').textContent=e.message}
 };
 $('pickLog').onclick=()=>{$('logFile').value='';$('logFile').click()};

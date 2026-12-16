@@ -3,7 +3,7 @@
     <TargetFramework>net48</TargetFramework>
     <OutputType>WinExe</OutputType>
     <AssemblyName>PenLab</AssemblyName>
-    <Version>5.3.0</Version>
+    <Version>5.4.0</Version>
     <Product>PenLab</Product>
     <Company>MatFaye</Company>
     <ApplicationIcon>PenLab.ico</ApplicationIcon>

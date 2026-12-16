@@ -51,4 +51,4 @@ No OCR training or fine tuning. See ocr/MODEL_LICENSES.txt and ocr/APACHE-2.0.tx
 ONNX Runtime Web 1.31.1. Copyright Microsoft Corporation. MIT.
 See ocr/ORT-LICENSE.txt and ocr/ORT-ThirdPartyNotices.txt.
 The reader and orientation routines adapt the PenLab research prototypes
-https://github.com/MatFaye/PenLab/tree/230e2c1/research/render/web
+https://github.com/MatFaye/PenLab/tree/4b7f7c7/research/render/web

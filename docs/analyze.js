@@ -108,6 +108,7 @@ function invalidate(){
   $('rescore').textContent=same?'保留已算好的轨迹，只重算候选。':'按当前片段和跟踪点重新计算。';
 }
 async function openFile(f,label){
+  if(!label){fresh();return PenStudio.video(f)}
   fresh();file=f;url=URL.createObjectURL(f);
   const controller=active=new AbortController(),signal=controller.signal;
   $('work').hidden=$('change').hidden=false;$('intro').hidden=true;$('maskLab').hidden=true;
@@ -178,7 +179,7 @@ $('auto').onclick=()=>{anchors=[];$('extra').value='1';stopPicking();anchorUI();
 $('from').onchange=()=>{anchors=[];$('ranges').value='';stopPicking();anchorUI();invalidate()};
 $('adjust').addEventListener('input',invalidate);
 // Large recordings go through an audio element, so reading one interval never copies the whole movie into JS.
-async function streamedSound(lo,hi,signal){
+async function streamedSound(lo,hi,signal,src=url){
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
   const ac=new C(),el=new Audio(),rate=ac.sampleRate;
   try{
@@ -187,7 +188,7 @@ async function streamedSound(lo,hi,signal){
     const source=ac.createMediaElementSource(el),proc=ac.createScriptProcessor(2048,1,1);
     source.connect(proc);proc.connect(ac.destination);
     const audio=new Float32Array(Math.ceil((hi-lo)*rate));
-    const load=waitFor(el,'loadedmetadata',signal,10000);el.preload='auto';el.src=url;await load;ensure(signal);
+    const load=waitFor(el,'loadedmetadata',signal,10000);el.preload='auto';el.src=src;await load;ensure(signal);
     if(lo>0){const done=waitFor(el,'seeked',signal);el.currentTime=lo;await done}
     await new Promise((ok,no)=>{
       let pos=0;const end=err=>{clearTimeout(timer);signal.removeEventListener('abort',stop);el.pause();err?no(err):ok()};
@@ -208,14 +209,14 @@ async function streamedSound(lo,hi,signal){
     return {audio,rate,offset:lo};
   }finally{el.pause();el.removeAttribute('src');el.load();ac.close().catch(()=>{})}
 }
-async function sound(lo,hi,signal){
-  if(!$('audio').checked)return null;
+async function sound(lo,hi,signal,source=file,movie=v,src=url,use=$('audio').checked){
+  if(!use)return null;
   try{
     const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-    if(!Offline||file.size>16*1024*1024||v.duration>40)return await streamedSound(lo,hi,signal);
+    if(!Offline||source.size>16*1024*1024||movie.duration>40)return await streamedSound(lo,hi,signal,src);
     const d=new Offline(1,1,24000);
-    const bytes=await file.arrayBuffer();ensure(signal);
-    const buf=await new Promise((ok,no)=>d.decodeAudioData(bytes,ok,no));ensure(signal);
+    const bytes=await source.arrayBuffer();ensure(signal);
+    const buf=await d.decodeAudioData(bytes);ensure(signal);
     const rate=buf.sampleRate,start=Math.round(lo*rate),end=Math.min(buf.length,Math.ceil(hi*rate));
     if(end-start<.1*rate)return null;
     const audio=new Float32Array(end-start);
@@ -226,37 +227,55 @@ async function sound(lo,hi,signal){
     return {audio,rate,offset:lo};
   }catch(e){ensure(signal);return null}
 }
-// Decode on the browser's media clock. If a target is missed, seek to the missing sample.
-// Never queue multiple pixel buffers. Slow decoders can complete the same schedule by seeking.
-function nextPicture(signal){
+// A compositor callback and the pixels visible to drawImage can differ by one frame.
+// Keep at most one immutable VideoFrame, check its own timestamp and close it before
+// processing. Use a paused seek when the browser cannot prove a live frame is on time.
+function snapshotAt(t,signal){
   return new Promise(resolve=>{
     let ticket,timer;
-    const end=x=>{clearTimeout(timer);v.cancelVideoFrameCallback(ticket);signal.removeEventListener('abort',stop);resolve(x)};
+    const end=picture=>{
+      clearTimeout(timer);v.cancelVideoFrameCallback(ticket);
+      signal.removeEventListener('abort',stop);resolve(picture);
+    };
     const stop=()=>end(null);
-    ticket=v.requestVideoFrameCallback((_,meta)=>end(meta.mediaTime));
+    function sampleFrame(_,meta){
+      if(meta.mediaTime<t-.003&&!v.ended){ticket=v.requestVideoFrameCallback(sampleFrame);return}
+      let frame;
+      try {
+        frame=new VideoFrame(v);
+        const pts=frame.timestamp/1e6;
+        if(Math.abs(pts-t)<=.003 && Math.abs(pts-meta.mediaTime)<=.002){end(frame);return}
+      } catch {}
+      frame?.close();stop();
+    }
+    ticket=v.requestVideoFrameCallback(sampleFrame);
     timer=setTimeout(stop,450);signal.addEventListener('abort',stop);
   });
 }
 async function sample(lo,hi,signal) {
   const w=canvas.width,h=canvas.height,total=Math.max(1,Math.round((hi-lo)*FPS));
   const executor=pool;await executor.send({op:'start',w,h,anchors});ensure(signal);
-  let gray=new Uint8Array(w*h),fast=typeof v.requestVideoFrameCallback==='function'&&typeof v.cancelVideoFrameCallback==='function',misses=0;
-  await seek(lo+.004,signal);
+  let gray=new Uint8Array(w*h),misses=0;
+  let fast=typeof VideoFrame==='function'&&typeof v.requestVideoFrameCallback==='function'&&typeof v.cancelVideoFrameCallback==='function';
   let marker=0;
   for(let i=0;i<total;i++) {
     ensure(signal);
     const t=lo+i/FPS;
+    let frame=null;
     if(i&&fast){
       if(v.paused){try{await v.play()}catch{fast=false}}
       ensure(signal);
-      let frame=fast?await nextPicture(signal):null;
-      while(frame!==null&&frame<t-.014&&!v.ended){frame=await nextPicture(signal);ensure(signal)}
-      if(frame===null||frame>t+.014||frame<t-.014){
-        v.pause();if(++misses>=3)fast=false;await seek(t+.004,signal);
-      }
-    }else if(i)await seek(t+.004,signal);
-    ensure(signal);
-    ctx.drawImage(v,0,0,w,h);
+      if(fast)frame=await snapshotAt(t,signal);
+      if(!frame&&++misses>=3)fast=false;
+    }
+    if(frame){
+      try {ensure(signal);ctx.drawImage(frame,0,0,w,h)}
+      finally {frame.close()}
+    }else{
+      ensure(signal);v.pause();
+      await seek(t+.004,signal);ensure(signal);
+      ctx.drawImage(v,0,0,w,h);
+    }
     Pen.mono(ctx.getImageData(0,0,w,h).data,gray);
     const packet=await executor.send({op:'frame',gray,t});ensure(signal);gray=packet.gray;
     if(!i&&!anchors.length&&packet.row.kind==='bands'&&packet.row.second){

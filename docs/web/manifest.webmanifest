@@ -1,0 +1,14 @@
+{
+  "name": "PenLab · Handwriting from video",
+  "short_name": "PenLab",
+  "id": "../",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#f9fafc",
+  "theme_color": "#234bef",
+  "icons": [
+    {"src": "pen-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "pen-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

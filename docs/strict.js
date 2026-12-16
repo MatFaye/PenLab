@@ -151,7 +151,7 @@ async function read(model,parts,opts={},yieldStep=async()=>{}){
       if(g.length>44)throw Error('grouping');
       lists.push(model.reader.read(g.map(p=>p.points),10));await yieldStep();
     }
-    if(lists.some(l=>!l.length))throw Error('grouping');
+    if(lists.some(l=>!l.length))return {counts,words,raw:'',candidates:[],perChar:lists,score:null};
     const result=model.reader.phrase(lists);
     return {counts,words,raw:lists.map(a=>a[0].char).join(''),candidates:result.map(a=>a.text),perChar:lists,score:result[0].score/lists.length};
   }
@@ -198,20 +198,43 @@ async function run(model,clip,opts={},step){
   }
   const ok=clip.rows.filter(v=>v.q>=.63&&v.valid).length/clip.rows.length;
   if(!s.length||ok<.45)throw Error('barrel');
-  const choices=opts.depth!=null&&opts.depth!==''?[Number(opts.depth)]:opts.lang==='zh'?[140]:[60,140,220,300];
+  const choices=opts.depth!=null&&opts.depth!==''?[Number(opts.depth)]:opts.lang==='zh'?[140]:[140,60,220,300];
   const trials=[];
   for(const depth of choices){
     if(!Number.isFinite(depth)||depth<0||depth>1080)throw Error('depth');
     const track=project(clip,s,depth);
     const {parts,gate,threshold}=segment(track,s,clip.db);
     if(!parts.length||parts.every(p=>box(p.points).size<1.8))continue;
-    const r=await read(model,parts,{...opts,takes:s.length>2||clip.rows.length<75},step);
+    let r;
+    try{r=await read(model,parts,{...opts,takes:s.length>2||clip.rows.length<75},step)}
+    catch(e){
+      if(!trials.length||!['grouping','words'].includes(e.message))throw e;
+      continue;
+    }
     trials.push({...r,depth,gate,threshold,spans:parts.map(({a,b,first,last,shot})=>({a,b,first,last,shot})),strokes:parts.map(v=>v.points)});
   }
   if(!trials.length)throw Error('motion');
+  // Independently choose the second opinion. OCR always receives the default
+  // physical projection and grouping, never a selection based on letter scores.
+  const main=trials[0];
   trials.sort((x,y)=>y.score-x.score);
-  return {...trials[0],version:'penlab-rod-1',shots:s,coverage:ok,frames:clip.rows.length,
+  return {...main,secondDepth:trials[0].depth,version:'penlab-rod-2',shots:s,coverage:ok,frames:clip.rows.length,
     trials:trials.map(({depth,score,raw,candidates,counts})=>({depth,score,raw,candidates,counts}))};
 }
-root.PenStrict={run,read,sequence,shots,project,segment,fromStrokes};
+function checkedClip(data){
+  const {rows,w,h,db}=data;
+  const validSize=x=>Number.isInteger(x)&&x>=64&&x<=576;
+  const bad=()=>{throw Error('strokes')};
+  if(!validSize(w)||!validSize(h)||!Array.isArray(rows)||rows.length<6||rows.length>901)bad();
+  if(db!=null&&(!Array.isArray(db)||db.length!==rows.length||db.some(x=>!Number.isFinite(x)||Math.abs(x)>400)))bad();
+  const pts=rows.map((r,i)=>{
+    if(r?.kind!=='barrel')bad();
+    const {t,x,y,ax,ay,q,used,cut,valid}=r;
+    if(![t,x,y,ax,ay,q,used].every(a=>Number.isFinite(a)&&Math.abs(a)<1e7)||Math.abs(t-rows[0].t-i/30)>.002)bad();
+    if(typeof valid!=='boolean'||typeof cut!=='boolean')bad();
+    return {t,x,y,ax,ay,q,used,cut,valid,kind:'barrel'};
+  });
+  return {rows:pts,w,h,db};
+}
+root.PenStrict={run,checkedClip,read,sequence,shots,project,segment,fromStrokes};
 })(globalThis);
