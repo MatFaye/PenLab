@@ -3,7 +3,7 @@
 const { spawn, execFileSync } = require('node:child_process'), fs = require('node:fs');
 const PenEdges = require('./edges.js'), PenRetry = require('./retry.js');
 const a = process.argv.slice(2), V = a.shift(), [W, H, X, Y] = a.splice(0, 4).map(Number), files = a.filter(x => x.endsWith('.json')), spans = a.filter(x => /^[\d.]+-[\d.]+$/.test(x)).map(x => x.split('-').map(Number));
-const ts = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'frame=best_effort_timestamp_time', '-of', 'csv=p=0', V], { maxBuffer: 1 << 26 }).toString().trim().split('\n').map(parseFloat);
+const ts = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'frame=best_effort_timestamp_time', '-of', 'csv=p=0', V], { maxBuffer: 1 << 26 }).toString().trim().split(/\s+/).map(parseFloat).filter(Number.isFinite);   // 关键帧后会多一个空行
 const PASS = execFileSync('ffmpeg', ['-hide_banner', '-h', 'long'], { maxBuffer: 1 << 26 }).includes('fps_mode') ? '-fps_mode' : '-vsync';   // 旧版 ffmpeg 没有 fps_mode
 (async () => {
   const T = new PenEdges.Tracker(W, H, X, Y), p = spawn('ffmpeg', ['-v', 'error', '-i', V, '-vf', `crop=${W}:${H}:${X}:${Y}`, PASS, 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { stdio: ['ignore', 'pipe', 'inherit'] }), f = Buffer.alloc(W * H * 4), rows = []; let k = 0, ms = 0;
