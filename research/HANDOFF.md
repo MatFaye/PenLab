@@ -2,11 +2,20 @@
 
 分支 `claude/barrel-strokes`，基于 `3aab506`。只新增 `research/` 下的文件，没有改 `docs/`、安装包和识别引擎，也不会合并 `main`。
 
+## 主线已变更（2026-12-17，用户决定）
+**大模型负责看和判断，固定工具负责测量。** 纯离线 App 先放着，不再作为当前目标。
+
+- 工具箱：[reader/pen.py](reader/pen.py)，一条命令一步，全部在本机跑。
+- 给模型的说明：[reader/SKILL.md](reader/SKILL.md)，接手先读这份。
+- 为什么这么做、走过的弯路：[PLAYBOOK.md](PLAYBOOK.md)。
+- 下一步：拿一段新实拍，不给任何提示，Astra 和 Claude 各自用工具箱读，锁定后比。
+- 5.4 测试版保留在 `astra/barrel-offline`，暂不合并、不继续加功能。
+
 ## 分工，避免撞车
 | 谁 | 负责 | 只改 |
 |---|---|---|
 | Astra | 识别引擎、英文多词、网页和安装包、发布 | `docs/`、`native/`、`downloads/`、原有 `research/` 文件 |
-| Claude | 只看笔杆的考题与基线、笔杆跟踪原型、中文笔画识别、盲测 | `research/barrel/`、`research/strokes/`、`research/render/`、`research/sim3d/`、`research/blindkit.py`、`IDEAS.md`、本文件 |
+| Claude | 只看笔杆的考题与基线、笔杆跟踪原型、中文笔画识别、盲测 | `research/barrel/`、`research/strokes/`、`research/render/`、`research/sim3d/`、`research/reader/`、`research/blindkit.py`、`IDEAS.md`、`PLAYBOOK.md`、本文件 |
 
 要改对方的文件，先在这里写一行。
 

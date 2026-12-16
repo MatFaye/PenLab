@@ -14,7 +14,7 @@
 import argparse,hashlib,json,re,subprocess,sys,time
 from pathlib import Path
 import numpy as np
-HERE=Path(__file__).resolve().parent;BAR=HERE.parent/'barrel';sys.path.insert(0,str(BAR))
+HERE=Path(__file__).resolve().parent;BAR=HERE if (HERE/'edges.py').exists() else HERE.parent/'barrel';sys.path.insert(0,str(BAR))
 FF=['ffmpeg','-v','error','-y']
 def sh(*a):subprocess.run([str(x) for x in a],check=True)
 def load(d,n):return json.loads((d/n).read_text('utf8'))
@@ -65,13 +65,13 @@ def track(a):
     J=load(a.dir,'job.json');R=[]
     for n,f in (('边线拟合',edges),('通用光流',flow)):                                      # 先试浅色笔，再试有花纹的笔
         rows=f(a,J);good,why,m=check(rows) if rows else (False,['没有跑起来'],dict(cover=0,gap=9,jump=9,edge=None));R.append((n,good));print(f"{n}：{'合格' if good else '不合格，'+'、'.join(why)}｜覆盖 {m['cover']:.0%}，方向抖动 {m['jump']:.2f}°"+(f"，边线残差 {m['edge']:.2f} px" if m['edge'] else ''))
-        if good:save(a.dir,'track.json',dict(method=n,rows=rows));print('选用',n);overlay(a,J,rows);return
+        if good:save(a.dir,'track.json',dict(method=n,rows=rows));print('选用',n);overlay(a,J,rows,n=='边线拟合');return
     print('都不合格。不要硬往下读：先看 crop.jpg，换裁切框；还不行就请用户重拍（见 SKILL.md 的拍摄要求）。');sys.exit(2)
-def overlay(a,J,rows):
+def overlay(a,J,rows,exact=True):
     import cv2
     W,H,X,Y=J['box'];k=np.linspace(0,len(rows)-1,400).astype(int);k=[i for i in k if rows[i]['ok']];k=[k[i] for i in np.linspace(0,len(k)-1,9).astype(int)];c=cv2.VideoCapture(J['video']);T=[]
     for i in k:
-        c.set(cv2.CAP_PROP_POS_MSEC,rows[i]['t']*1000);ok,F=c.read()
+        c.set(cv2.CAP_PROP_POS_FRAMES,i) if exact else c.set(cv2.CAP_PROP_POS_MSEC,rows[i]['t']*1000);ok,F=c.read()
         if not ok:continue
         F=F[Y:Y+H,X:X+W].copy();p=np.array(rows[i]['cap'])-[X,Y];u=np.array(rows[i]['axis']);cv2.line(F,tuple(int(v) for v in p),tuple(int(v) for v in p-230*u),(0,0,255),2,cv2.LINE_AA);cv2.circle(F,tuple(int(v) for v in p),6,(0,255,0),2);cv2.putText(F,f"{rows[i]['t']:.1f}s",(8,26),0,.8,(0,255,255),2);T.append(cv2.resize(F,(480,round(480*H/W))))
     while len(T)%3:T.append(np.zeros_like(T[0]))
