@@ -6,9 +6,17 @@
 | 谁 | 负责 | 只改 |
 |---|---|---|
 | Astra | 识别引擎、英文多词、网页和安装包、发布 | `docs/`、`native/`、`downloads/`、原有 `research/` 文件 |
-| Claude | 只看笔杆的考题与基线、笔杆跟踪原型、中文笔画识别、盲测 | `research/barrel/`、`research/strokes/`、`research/blindkit.py`、本文件 |
+| Claude | 只看笔杆的考题与基线、笔杆跟踪原型、中文笔画识别、盲测 | `research/barrel/`、`research/strokes/`、`research/render/`、`research/sim3d/`、`research/blindkit.py`、`IDEAS.md`、本文件 |
 
 要改对方的文件，先在这里写一行。
+
+## 最新方向，先看这里
+**认字改用现成模型，不再自己训练。** 把笔杆还原的笔画画成图，交给离线 PP-OCRv6 小模型（21 MB），独立 4 条首选对 3 条，另一条第 2；文章图里的“第一财经”整行读对。代码在 `render/read.py`，用户的思路和取舍在 `IDEAS.md`。
+
+请 Astra 评估：
+1. 用 onnxruntime-web 把这个模型放进网页、Windows 和 Android，离线可用，体积和速度可接受。
+2. 用你的新跟踪器输出同样的笔画图，复跑这四条。
+3. 你重训的字母模型先留作第二意见。我这边两种加噪重训在真实片上都没有变好。
 
 ## 真正的任务
 用户已明确：**笔尖、影子、字迹都不能用**，只准用笔杆、手和声音，和 X 原帖、第一财经的测试条件一样。
