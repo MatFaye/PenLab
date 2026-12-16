@@ -4,10 +4,11 @@
 python edges.py 原片 --crop 宽 高 x y --out clip.edges.json
 每帧输出：cap 笔帽端点，axis 朝笔帽的方向，w 笔杆宽度，taper 宽度沿轴的变化，sg 两条边线的残差（像素），坐标都在原画面里。"""
 import argparse,cv2,numpy as np,subprocess,json
+PASS=['-fps_mode','passthrough'] if b'fps_mode' in subprocess.run(['ffmpeg','-hide_banner','-h','long'],capture_output=True).stdout else ['-vsync','passthrough']      # 旧版 ffmpeg 没有 fps_mode
 _p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);_p.add_argument('clip');_p.add_argument('--crop',type=int,nargs=4,required=True);_p.add_argument('--out',required=True);_a=_p.parse_args()
 V=_a.clip;W,H,X0,Y0=_a.crop
 pts=[float(x.split(',')[0]) for x in subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','frame=best_effort_timestamp_time','-of','csv=p=0',V]).decode().split()]
-p=subprocess.Popen(['ffmpeg','-v','error','-i',V,'-vf',f'crop={W}:{H}:{X0}:{Y0}','-fps_mode','passthrough','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE)
+p=subprocess.Popen(['ffmpeg','-v','error','-i',V,'-vf',f'crop={W}:{H}:{X0}:{Y0}',*PASS,'-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE)
 def rob(x,y,w0=None,it=25,fl=.05):
     X=np.c_[np.ones(len(x)),x];w=np.ones(len(x));z=np.array([np.median(y),0.])
     for _ in range(it):

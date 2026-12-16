@@ -11,9 +11,10 @@ import argparse,json,subprocess
 import cv2,numpy as np
 from scipy.ndimage import gaussian_filter,gaussian_filter1d,map_coordinates,percentile_filter
 from scipy.signal import savgol_filter
+PASS=['-fps_mode','passthrough'] if b'fps_mode' in subprocess.run(['ffmpeg','-hide_banner','-h','long'],capture_output=True).stdout else ['-vsync','passthrough']      # 旧版 ffmpeg 没有 fps_mode
 s_=np.arange(232.);l_=np.arange(35)-17.;SS,LL=np.meshgrid(s_,l_,indexing='ij');S0=100.
 def strips(clip,R,crop,use):
-    w,h,x0,y0=crop;p=subprocess.Popen(['ffmpeg','-v','error','-i',clip,'-vf',f'crop={w}:{h}:{x0}:{y0}','-fps_mode','passthrough','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE);o={}
+    w,h,x0,y0=crop;p=subprocess.Popen(['ffmpeg','-v','error','-i',clip,'-vf',f'crop={w}:{h}:{x0}:{y0}',*PASS,'-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE);o={}
     for k in range(len(R)):
         b=p.stdout.read(w*h*3)
         if len(b)<w*h*3:break

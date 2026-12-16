@@ -4,8 +4,9 @@ const { spawn, execFileSync } = require('node:child_process'), fs = require('nod
 const PenEdges = require('./edges.js'), PenRetry = require('./retry.js');
 const a = process.argv.slice(2), V = a.shift(), [W, H, X, Y] = a.splice(0, 4).map(Number), files = a.filter(x => x.endsWith('.json')), spans = a.filter(x => /^[\d.]+-[\d.]+$/.test(x)).map(x => x.split('-').map(Number));
 const ts = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'frame=best_effort_timestamp_time', '-of', 'csv=p=0', V], { maxBuffer: 1 << 26 }).toString().trim().split('\n').map(parseFloat);
+const PASS = execFileSync('ffmpeg', ['-hide_banner', '-h', 'long'], { maxBuffer: 1 << 26 }).includes('fps_mode') ? '-fps_mode' : '-vsync';   // 旧版 ffmpeg 没有 fps_mode
 (async () => {
-  const T = new PenEdges.Tracker(W, H, X, Y), p = spawn('ffmpeg', ['-v', 'error', '-i', V, '-vf', `crop=${W}:${H}:${X}:${Y}`, '-vsync', 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { stdio: ['ignore', 'pipe', 'inherit'] }), f = Buffer.alloc(W * H * 4), rows = []; let k = 0, ms = 0;
+  const T = new PenEdges.Tracker(W, H, X, Y), p = spawn('ffmpeg', ['-v', 'error', '-i', V, '-vf', `crop=${W}:${H}:${X}:${Y}`, PASS, 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { stdio: ['ignore', 'pipe', 'inherit'] }), f = Buffer.alloc(W * H * 4), rows = []; let k = 0, ms = 0;
   for await (const d of p.stdout) for (let i = 0; i < d.length;) { const n = Math.min(d.length - i, f.length - k); d.copy(f, k, i, i + n); i += n; k += n; if (k === f.length) { const s = performance.now(); rows.push(T.feed(f, ts[rows.length])); ms += performance.now() - s; k = 0; } }
   console.log('帧', rows.length, '量到', rows.filter(r => r.ok).length, '每帧', (ms / rows.length).toFixed(1), 'ms');
   const py = files.find(x => x.includes('edges')), tr = files.find(x => x.includes('barrel'));
