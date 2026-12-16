@@ -1,0 +1,19 @@
+#locale{display:flex;padding:3px;align-items:center;background:#edf1f8;border-radius:9px;gap:2px}
+#locale button{min-height:31px;min-width:40px;white-space:nowrap;font-size:.875rem;padding:0 8px;font-weight:600;color:#435571;border-radius:7px}
+#locale button[aria-pressed=true]{background:white;color:#2557e0;box-shadow:0 1px 4px #1128491c}
+nav{margin-left:9px;gap:28px}.links{gap:18px}html:lang(en) h1{letter-spacing:-.035em}
+html:lang(en) .strip img{height:61px}html:lang(en) .dropin h2{font-size:1.36rem}
+html:lang(en) .ruler span{font-size:.85rem}
+html:lang(en) .modes button{padding-inline:10px}
+html:lang(en) .graph-foot{gap:8px}html:lang(en) #legend{gap:8px}
+@media(max-width:1120px){nav{gap:16px}.links{gap:11px}.links a span{display:none}.links .pack{font-size:.83rem;padding-inline:12px}nav a{font-size:.88rem}}
+@media(min-width:721px) and (max-width:970px){.links .local,.links .pack{display:none}.bar{gap:10px}.brand{font-size:1.25rem;gap:3px}.brand img{width:33px;height:33px}nav{gap:14px;margin:0}html:lang(en) nav a{font-size:.8rem}.links{gap:9px}#locale button{min-width:33px;padding-inline:5px}}
+@media(max-width:720px){.bar{gap:0}nav{gap:0;margin:0}nav a{font-size:.89rem}.links{gap:10px}#locale button{font-size:.84rem;min-width:34px;padding:0 6px;min-height:30px}.links .pack{font-size:.81rem;padding:0 9px}.links .pack svg{display:none}.links .local{font-size:.82rem;gap:4px}.links .local svg{display:none}
+html:lang(en) .heading{position:relative;flex-wrap:wrap;gap:8px}html:lang(en) h1{font-size:1.69rem}
+html:lang(en) .dropin h2{font-size:1.16rem}html:lang(en) .strip img{height:45px}html:lang(en) .strip span{font-size:.81rem}html:lang(en) .ruler span{font-size:.78rem}html:lang(en) .strip em{font-size:.76rem}
+html:lang(en) .graph-foot{font-size:.78rem}html:lang(en) .modes button{padding-inline:7px;font-size:.79rem}
+html:lang(en) .filebar b{max-width:33vw}html:lang(en) .filebar div{gap:5px}html:lang(en) #legend i{width:12px}html:lang(en) .line .outline{padding-inline:10px}
+html:lang(en) .tools .icon{width:26px}html:lang(en) .tools{min-width:0}
+html:lang(en) .head2{flex-wrap:wrap;gap:10px}html:lang(en) .pastTitle h2{font-size:1.05rem}}
+@media(max-width:390px){.links{gap:8px}.links .pack{font-size:.78rem}.links .local{font-size:.77rem}.brand{font-size:1.25rem}.brand img{width:32px;height:32px}.bar{grid-template-columns:auto 1fr}.links{justify-content:end}html:lang(en) .links .local{display:none}html:lang(en) nav a{font-size:.81rem}html:lang(en) .modes button{font-size:.78rem;padding-inline:5px}html:lang(en) .strip em{display:none}html:lang(en) .pair button{padding-inline:10px}html:lang(en) .graph-foot{font-size:.74rem}}
+@media(max-width:346px){.links .local,.links .pack{display:none}html:lang(en) .pair button svg{display:none}}

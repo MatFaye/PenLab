@@ -1,0 +1,32 @@
+PenLab 5.3.0  |  MatFaye  |  https://github.com/MatFaye/PenLab
+
+The application processes user-selected videos and logs on the device. No camera
+or microphone permission is needed. A saved trace may reveal what was written.
+Analyze recordings for which you have permission. Check results before using them.
+
+DATA SOURCES AND CHANGES
+
+F. Prat, M. Castro, D. Llorens, A. Marzal and J. Vilar (2008).
+UJI Pen Characters (Version 2). UCI Machine Learning Repository.
+https://doi.org/10.24432/C5FG8S
+
+B. Williams (2006). Character Trajectories. UCI Machine Learning Repository.
+https://doi.org/10.24432/C58G7V
+
+Both datasets are licensed under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+Changes include Latin letter selection, resampling, coordinate normalization,
+SVM fitting, concatenation of glyphs into words and rendering anonymous simulated
+pen motion. The UCI velocity measurements were integrated before resampling.
+The sample, its replay and the comparison records use UJI-derived trajectories.
+The challenge uses UJI and UCI 175. The original authors do not endorse PenLab.
+
+The English dictionary includes entries derived from SCOWL. See model/SCOWL-license.txt,
+including the copyright and permission notices by Kevin Atkinson and contributors.
+Additional vocabulary and quantized log-frequency scores were derived from Peter
+Norvig's count_1w.txt (Natural Language Corpus Data, 2009, updated 2011),
+https://norvig.com/ngrams/ based on the Google Web Trillion Word Corpus.
+Original counts are not bundled. Scores are rounded and clipped for ranking.
+
+Windows bundles the Microsoft WebView2 SDK loader and managed bindings.
+The Windows ZIP includes their LICENSE and NOTICE in WebView2-notices/.

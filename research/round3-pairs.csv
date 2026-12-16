@@ -1,0 +1,6 @@
+group,both_right,fixed,lost,both_wrong,length_before,length_after,in_five_before,in_five_after
+uji,33,0,0,7,39,39,35,35
+external,38,0,0,2,40,40,39,39
+short,34,1,0,5,36,37,35,36
+unequal,36,1,1,2,39,40,38,39
+curved,2,35,0,3,6,39,2,38

@@ -1,0 +1,62 @@
+[
+  {
+    "group": "uji",
+    "n": 40,
+    "v52": 33,
+    "standard": 33,
+    "v53": 33,
+    "top5": 35,
+    "length": 39,
+    "raw": 22,
+    "bands": 40,
+    "compact": 0
+  },
+  {
+    "group": "external",
+    "n": 40,
+    "v52": 38,
+    "standard": 11,
+    "v53": 38,
+    "top5": 39,
+    "length": 40,
+    "raw": 21,
+    "bands": 40,
+    "compact": 40
+  },
+  {
+    "group": "short",
+    "n": 40,
+    "v52": 34,
+    "standard": 10,
+    "v53": 35,
+    "top5": 36,
+    "length": 37,
+    "raw": 20,
+    "bands": 40,
+    "compact": 40
+  },
+  {
+    "group": "unequal",
+    "n": 40,
+    "v52": 37,
+    "standard": 11,
+    "v53": 37,
+    "top5": 39,
+    "length": 40,
+    "raw": 19,
+    "bands": 40,
+    "compact": 40
+  },
+  {
+    "group": "curved",
+    "n": 40,
+    "v52": 2,
+    "standard": 10,
+    "v53": 37,
+    "top5": 38,
+    "length": 39,
+    "raw": 20,
+    "bands": 40,
+    "compact": 39
+  }
+]
